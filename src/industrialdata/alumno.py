@@ -11,7 +11,49 @@ def normalizar(row, sensor, catalog):
     inclusiva del catálogo; valor numérico finito (no bool), rango FÍSICO y rejilla.
     Una superación del rango operativo se conserva. No modifiques row.
     """
-    raise NotImplementedError('A1 pendiente: normalizar')
+    # 0. Trabajamos sobre una copia: el original no se toca.
+    out = dict(row)
+
+    # 1. La fila debe coincidir con lo que dice el catálogo para ese sensor.
+    if out.get('machine_id') != sensor['machine_id']:
+        raise ValueError('invalid_machine_id')
+    if out.get('variable') != sensor['variable']:
+        raise ValueError('invalid_variable')
+    if out.get('unit') != sensor['unit']:
+        raise ValueError('invalid_unit')
+
+    # 2. Fechas: timestamp() lanza ValueError si es ilegible o no tiene zona.
+    #    Las convertimos a UTC y las guardamos en formato ISO con 'Z'.
+    medido = timestamp(out['timestamp_utc'])
+    recibido = timestamp(out['ingested_at_utc'])
+    out['timestamp_utc'] = iso(medido)
+    out['ingested_at_utc'] = iso(recibido)
+
+    # 3. La medición debe caer dentro del periodo del catálogo (límites incluidos).
+    #    No se limita ingested_at_utc: un dato puede llegar tarde.
+    inicio = timestamp(catalog['start'])
+    fin = timestamp(catalog['end'])
+    if medido < inicio or medido > fin:
+        raise ValueError('outside_window')
+
+    # 4. El valor debe ser un número de verdad (True/False no cuentan como número).
+    valor = out.get('value')
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        raise ValueError('numeric_value_required')
+
+    # 5. Debe ser finito y estar dentro del rango FÍSICO (límites incluidos).
+    #    Ojo: el rango OPERATIVO no se mira aquí; 90 °C es una anomalía válida.
+    if not math.isfinite(valor):
+        raise ValueError('physical_range')
+    if valor < sensor['physical_min'] or valor > sensor['physical_max']:
+        raise ValueError('physical_range')
+
+    # 6. Rejilla: los segundos desde el inicio deben ser múltiplo de la cadencia.
+    segundos = (medido - inicio).total_seconds()
+    if segundos % sensor['expected_period_s'] != 0:
+        raise ValueError('off_grid')
+
+    return out
 
 def clasificar(row, previous, event_collision=False):
     """A2. Devuelve 'new' o 'duplicate'; conflicto -> ValueError.
