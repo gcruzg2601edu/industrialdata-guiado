@@ -61,13 +61,33 @@ def clasificar(row, previous, event_collision=False):
     machine_id, variable, unit y value; diferencia -> conflicting_value.
     Mismo contenido de negocio = duplicado aunque cambien event_id o recepción.
     """
-    raise NotImplementedError('A2 pendiente: clasificar')
+    # 1. Mismo event_id pero con otra clave (sensor, instante): identidad rota.
+    if event_collision:
+        raise ValueError('event_id_collision')
+
+    # 2. No había ninguna fila aceptada con esta clave: es nueva.
+    if previous is None:
+        return 'new'
+
+    # 3. Ya había una con la misma clave (sensor_id + timestamp_utc).
+    #    Comparamos el contenido de negocio campo a campo.
+    for campo in ('machine_id', 'variable', 'unit', 'value'):
+        if row.get(campo) != previous.get(campo):
+            # Misma clave, distinto contenido: conflicto. Se conserva la primera.
+            raise ValueError('conflicting_value')
+
+    # 4. Todo igual: duplicado, aunque cambien event_id o la hora de recepción.
+    return 'duplicate'
 
 def superaciones(values, limit):
     """A3. Lista de bool: valor estrictamente mayor que limit.
     La agrupación temporal, 5/3 muestras y corte de huecos ya están proporcionados.
     """
-    raise NotImplementedError('A3 pendiente: superaciones')
+    # Para cada valor: True si supera el límite. Igual al límite NO lo supera.
+    resultado = []
+    for valor in values:
+        resultado.append(valor > limit)
+    return resultado
 
 def estados(known_zero, values, planned, idle_kw):
     """A4. Dict con listas bool: idle_consumption, planned_stop, unplanned_stop.
@@ -76,18 +96,79 @@ def estados(known_zero, values, planned, idle_kw):
     Parada: cero producción y potencia <= umbral; dividir según planned.
     No afirmar parada/consumo improductivo cuando producción es desconocida.
     """
-    raise NotImplementedError('A4 pendiente: estados')
+    consumo_improductivo = []
+    parada_planificada = []
+    parada_imprevista = []
+
+    for cero, potencia, plan in zip(known_zero, values, planned):
+        if not cero:
+            # Producción desconocida o con piezas: no afirmamos nada.
+            # Desconocido NO equivale a cero.
+            consumo_improductivo.append(False)
+            parada_planificada.append(False)
+            parada_imprevista.append(False)
+        elif potencia > idle_kw:
+            # Cero piezas pero la máquina consume por encima del reposo.
+            consumo_improductivo.append(True)
+            parada_planificada.append(False)
+            parada_imprevista.append(False)
+        else:
+            # Cero piezas y potencia de reposo: parada. ¿Estaba planificada?
+            consumo_improductivo.append(False)
+            parada_planificada.append(plan)
+            parada_imprevista.append(not plan)
+
+    return {
+        'idle_consumption': consumo_improductivo,
+        'planned_stop': parada_planificada,
+        'unplanned_stop': parada_imprevista,
+    }
 
 def energia(times, values, start, end, cadence=60):
     """A5. Devuelve (kWh, segundos cubiertos) para [start,end).
     Fechas ordenadas con zona. Retención del valor izquierdo entre muestras.
     Solo huecos positivos <= 1.5*cadence; recortar al periodo; no extrapolar.
     """
-    raise NotImplementedError('A5 pendiente: energia')
+    kwh = 0.0
+    segundos_cubiertos = 0.0
+    hueco_maximo = 1.5 * cadence
+
+    # Recorremos pares de muestras consecutivas: (t0, v0) -> (t1, v1).
+    for i in range(len(times) - 1):
+        t0 = times[i]
+        t1 = times[i + 1]
+        potencia = values[i]   # la potencia de la IZQUIERDA representa el tramo
+
+        hueco = (t1 - t0).total_seconds()
+        if hueco <= 0 or hueco > hueco_maximo:
+            continue           # hueco demasiado largo: no se estima, no se rellena
+
+        # Recortamos el tramo al periodo analizado [start, end).
+        desde = max(t0, start)
+        hasta = min(t1, end)
+        duracion = (hasta - desde).total_seconds()
+        if duracion <= 0:
+            continue           # el tramo cae fuera del periodo
+
+        kwh += potencia * duracion / 3600   # kW x horas = kWh
+        segundos_cubiertos += duracion
+
+    # La última muestra no se extiende hacia el futuro (no extrapolamos).
+    return kwh, segundos_cubiertos
 
 def intensidad(kwh, units_ok, energy_coverage, production_coverage, crossing):
     """A6. kWh/pieza correcta o None si no es evaluable.
     Requiere cobertura energética >= .95, producción >= .999999,
     ausencia de intervalos cruzados y units_ok > 0. No inventar ceros.
     """
-    raise NotImplementedError('A6 pendiente: intensidad')
+    # Si falta información, el indicador NO es evaluable: devolvemos None,
+    # nunca 0 ni un valor inventado.
+    if energy_coverage < 0.95:
+        return None          # menos del 95 % de la energía observada
+    if production_coverage < 0.999999:
+        return None          # la producción no cubre todo el intervalo
+    if crossing:
+        return None          # hay un intervalo de producción que cruza el límite
+    if units_ok <= 0:
+        return None          # sin piezas buenas: evitamos dividir por cero
+    return kwh / units_ok
