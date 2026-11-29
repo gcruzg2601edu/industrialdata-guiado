@@ -1,10 +1,76 @@
-# IndustrialData · Versión guiada individual
+# IndustrialData · Trabajo integrador individual (SBD · UT1 · RA1)
 
-**UT1 · SBD · RA1 · IES Ataulfo Argenta · Castro Urdiales**
+**Alumno:** Guillermo Cruz Garay ([@gcruzg2601edu](https://github.com/gcruzg2601edu)) · **Entrega:** etiqueta `v1.0` · **Informe:** [`reports/informe.md`](reports/informe.md) · **Notebook:** [`notebooks/01_evidencias_guiadas.ipynb`](notebooks/01_evidencias_guiadas.ipynb)
 
-Construirás una plataforma de datos industrial con seis máquinas, cuatro fuentes, escenarios S01–S08 y un panel de calidad, energía e incidencias. Recibes herramientas y componentes preparados para centrar tu trabajo en el tratamiento de los datos, las pruebas y la interpretación de resultados.
+En este proyecto he montado con Docker una plataforma de datos para una fábrica inventada con 6 máquinas. Los datos llegan de 4 sitios distintos (sensores en JSON, producción y mantenimiento en CSV y el catálogo de máquinas en PostgreSQL) y vienen sucios a propósito: líneas repetidas, fechas rotas, una máquina que no existe, valores que se contradicen y un sensor que deja de mandar datos. Mi trabajo ha sido limpiar esos datos, detectar las incidencias de las máquinas, calcular la energía que gasta cada una por pieza y comprobar que todo cuadra. Los datos son sintéticos y los límites son de práctica, no de máquinas reales.
 
-**[Leer el enunciado guiado y la rúbrica](https://iesataulfoargentasor.github.io/industrialdata-ut1-guiado/enunciado.html)** · [Guía de actividades](docs/GUIA.md) · [Requisitos y evidencias](docs/EVIDENCIAS.md)
+## Qué he hecho yo
+
+El profesor nos dio casi todo montado (Docker, el simulador, la base de datos, la lectura de ficheros, el panel…) con 7 funciones vacías. Esas funciones y lo que hay alrededor es mi parte:
+
+| Qué | Dónde | Para qué sirve |
+|---|---|---|
+| A1 `normalizar` | `src/industrialdata/alumno.py` | Mira si cada fila es válida (máquina, unidad, fecha, rango físico…) y si no, la rechaza con el motivo |
+| A2 `clasificar` | `src/industrialdata/alumno.py` | Decide si una fila es nueva, repetida o si contradice a otra; me quedo siempre con la primera |
+| A3 `superaciones` | `src/industrialdata/alumno.py` | Marca cuándo un valor pasa del límite (más de 80 °C, más de 5 mm/s) |
+| A4 `estados` | `src/industrialdata/alumno.py` | Si la máquina no fabrica: ¿gasta energía, está en parada planificada o imprevista? Si no sé la producción, no afirmo nada |
+| A5 `energia` | `src/industrialdata/alumno.py` | Pasa de kW a kWh sin inventarme los huecos |
+| A6 `intensidad` | `src/industrialdata/alumno.py` | kWh por pieza buena, o "no evaluable" si faltan datos (nunca un 0 inventado) |
+| A7 | `src/industrialdata/experimentos.py` | La misma cuenta en pandas y en Spark para compararlos |
+| Mis pruebas | `tests/test_propias.py` | 16 casos extra de A1, A2 y A5; cada uno dice qué fallo pillaría |
+| Modelo de datos | `docs/modelo_y_contrato.md`, `scripts/b1_conjuntos.py` | Claves, relaciones entre tablas y la máquina "huérfana" M999 |
+| Evidencias | `reports/evidencias/`, `notebooks/`, `reports/informe.md` | Las salidas reales de las pruebas y experimentos y lo que significan |
+
+## Qué ha salido
+
+- **Todo cuadra:** de 31 697 líneas, 31 691 son buenas, 1 está repetida y 5 se rechazan, cada una con su motivo y su línea del fichero.
+- **6 incidencias**, una por cada problema que metió el simulador, y coinciden con las esperadas sin que mi código mire las soluciones.
+- **Cargar dos veces lo mismo no duplica nada**, el lote que llega tarde entra sin duplicar, y si apago y enciendo Docker los datos siguen ahí.
+- **52 pruebas automáticas en verde** (4 de infraestructura, 32 de funciones y 16 del recorrido completo).
+- **Experimentos:** buscar duplicados con una lista es 757 veces más lento que con un conjunto (con 11 000 elementos); Parquet ocupa 6 veces menos que CSV; con 1 millón de filas mi Mac aguanta (112 s y 2,28 GB de RAM); Spark da lo mismo que pandas pero con estos datos es más lento.
+
+| Incidencias | Energía por hora | Rechazos con su línea |
+|---|---|---|
+| ![Incidencias](docs/capturas/01_incidencias.png) | ![Energía](docs/capturas/03_energia.png) | ![Rechazos](docs/capturas/06_rechazos_trazables.png) |
+
+Más capturas en [`docs/capturas/`](docs/capturas/).
+
+## Cómo ponerlo en marcha
+
+```bash
+git clone https://github.com/gcruzg2601edu/industrialdata-guiado.git
+cd industrialdata-guiado
+cp .env.example .env
+docker compose build pipeline
+docker compose up -d --wait db dashboard
+docker compose run --rm pipeline python -m pytest -q -m infra       # 4 passed
+docker compose run --rm simulator                                     # genera los datos (semilla 42)
+docker compose run --rm pipeline                                      # status success
+docker compose run --rm pipeline python -m pytest -q -m "alumno or integracion"
+# Panel: http://localhost:8503
+```
+
+Los experimentos están en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md) y sus resultados en `reports/evidencias/`.
+
+## Lo que he aprendido
+
+- Al principio no tenía claro dónde se guardaba cada cosa. Ahora sé que los ficheros están en la carpeta `data/` de mi Mac, el catálogo en un volumen de Docker (por eso no se pierde al apagar) y que los 2 GB del millón de filas eran RAM, no disco.
+- Entendí para qué sirven los tests: no es solo que "funcione", es poder demostrarlo cada vez que cambio algo.
+- Me sorprendió el caso de M03: si solo miras cuántos datos llegan, parece que la máquina se paró, pero la potencia y las piezas eran normales. Era un sensor que no mandaba datos. Un dato que falta no es un cero.
+- También que Spark no siempre es más rápido: con pocos datos pierde contra pandas porque tarda en arrancar.
+- Organizar el trabajo con issues y un tablero me ayudó a no perderme, aunque me retrasé respecto al plan y tuve que apretar al final.
+
+## Limitaciones
+
+Solo hay un día simulado y sin turnos; los límites no los ha validado nadie de mantenimiento; todo se procesa en memoria (con 1 millón de filas ya uso 2,28 GB de los 3,73 GB de Docker); y los tiempos los he medido en mi ordenador sin vaciar la caché. Más detalle en el informe.
+
+## Ayudas
+
+He utilizado **Claude (Anthropic)** para corregir errores.
+
+---
+
+# Guía original de la plantilla
 
 ## 1. Qué recibes y qué completas
 
