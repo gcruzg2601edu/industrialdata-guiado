@@ -1,0 +1,1 @@
+{"phase": "after", "canonical_rows": 31692, "files": 45, "table_counts": {"machines": 6, "sensors": 22, "catalog_settings": 5, "runs": 3}}

@@ -1,0 +1,50 @@
+{
+  "profile": "volume100k",
+  "minutes": 4600,
+  "mode": "Cat\u00e1logo JSON offline aislado",
+  "environment": {
+    "system": "Linux",
+    "python": "3.12.9",
+    "docker": true
+  },
+  "passed": true,
+  "canonical_rows": 101211,
+  "expected_rows": 101211,
+  "episodes": 6,
+  "measurements": [
+    {
+      "phase": "generation",
+      "seconds": 5.141476806002174,
+      "peak_rss_bytes": 23461888,
+      "exit_code": 0
+    },
+    {
+      "phase": "pipeline",
+      "seconds": 12.405934680002247,
+      "peak_rss_bytes": 466796544,
+      "exit_code": 0
+    }
+  ],
+  "pipeline": {
+    "input": 101217,
+    "accepted_new": 101211,
+    "duplicates": 1,
+    "rejected": 5,
+    "run_id": "0980334dc3ef427da9c49467e45ed681",
+    "started_at": "2026-11-29T20:13:32.755583Z",
+    "finished_at": "2026-11-29T20:13:43.754098Z",
+    "canonical_rows": 101211,
+    "episodes": 6,
+    "catalog_source": "JSON offline de pruebas",
+    "status": "success"
+  },
+  "checks": [
+    "Conteo exacto",
+    "Unicidad sensor/instante",
+    "Seis episodios y l\u00edmites temporales",
+    "Fuentes originales SHA256 intactas",
+    "Avro legible con seis episodios"
+  ],
+  "snapshot_bytes": 4246946,
+  "caveat": "RSS del proceso y descendientes muestreada cada 50 ms; no incluye motor Docker ni cach\u00e9 de disco. Sin vaciar cach\u00e9. Procesamiento completo en memoria."
+}

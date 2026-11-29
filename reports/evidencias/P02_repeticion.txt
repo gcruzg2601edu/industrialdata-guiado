@@ -1,0 +1,13 @@
+{
+  "input": 31697,
+  "accepted_new": 0,
+  "duplicates": 31692,
+  "rejected": 5,
+  "run_id": "82ffb65f93444b2285f0e01011e61ba8",
+  "started_at": "2026-11-29T20:04:37.744441Z",
+  "finished_at": "2026-11-29T20:04:42.118656Z",
+  "canonical_rows": 31691,
+  "episodes": 6,
+  "catalog_source": "PostgreSQL",
+  "status": "success"
+}
