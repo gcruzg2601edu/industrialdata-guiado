@@ -17,3 +17,4 @@ data/*
 # Estas carpetas deben contener muestras y evidencias pequeñas elegidas por el equipo.
 reports/*.log
 reports/*.tmp
+notebooks/anaconda_projects/
