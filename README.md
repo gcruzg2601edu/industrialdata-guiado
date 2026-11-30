@@ -1,6 +1,6 @@
 # IndustrialData · Trabajo integrador individual (SBD · UT1 · RA1)
 
-**Alumno:** Guillermo Cruz Garay ([@gcruzg2601edu](https://github.com/gcruzg2601edu)) · **Entrega:** etiqueta `v1.0` · **Informe:** [`reports/informe.md`](reports/informe.md) · **Notebook:** [`notebooks/01_evidencias_guiadas.ipynb`](notebooks/01_evidencias_guiadas.ipynb)
+**Alumno:** Guillermo Cruz Garay ([@gcruzg2601edu](https://github.com/gcruzg2601edu)) · **Entrega:** etiqueta `v1.0` · **Informe:** [`reports/informe.md`](reports/informe.md) · **Notebook:** [`notebooks/01_evidencias_guiadas.ipynb`](notebooks/01_evidencias_guiadas.ipynb) · **Vídeo:** [OneDrive](https://educantabria-my.sharepoint.com/:v:/r/personal/gcruzg2601_educantabria_es/Documents/Grabaciones/Grabacio%CC%81n%20de%20pantalla%202026-11-30%20a%20las%2020.35.39.mov?d=w540cbfa7bc67435da5209d84a730b49e&csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=rgxNDX)
 
 En este proyecto he montado con Docker una plataforma de datos para una fábrica inventada con 6 máquinas. Los datos llegan de 4 sitios distintos (sensores en JSON, producción y mantenimiento en CSV y el catálogo de máquinas en PostgreSQL) y vienen sucios a propósito: líneas repetidas, fechas rotas, una máquina que no existe, valores que se contradicen y un sensor que deja de mandar datos. Mi trabajo ha sido limpiar esos datos, detectar las incidencias de las máquinas, calcular la energía que gasta cada una por pieza y comprobar que todo cuadra. Los datos son sintéticos y los límites son de práctica, no de máquinas reales.
 
@@ -66,9 +66,7 @@ Solo hay un día simulado y sin turnos; los límites no los ha validado nadie de
 
 ## Ayudas
 
-He utilizado **Claude (Anthropic)** para corregir errores.
-
----
+He utilizado **Claude (Anthropic)** para ayudar con los errores encontrados.
 
 # Guía original de la plantilla
 

@@ -1,7 +1,7 @@
 # Informe técnico de IndustrialData
 
 **Alumno:** Guillermo Cruz Garay · **Módulo:** Sistemas de Big Data (UT1 · RA1) · **Fecha:** 30/11/2026
-**Repositorio:** https://github.com/gcruzg2601edu/industrialdata-guiado · **Etiqueta:** `v1.0`
+**Repositorio:** https://github.com/gcruzg2601edu/industrialdata-guiado · **Etiqueta:** `v1.0` · **Vídeo:** [OneDrive](https://educantabria-my.sharepoint.com/:v:/r/personal/gcruzg2601_educantabria_es/Documents/Grabaciones/Grabacio%CC%81n%20de%20pantalla%202026-11-30%20a%20las%2020.35.39.mov?d=w540cbfa7bc67435da5209d84a730b49e&csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=rgxNDX)
 **Escenario de referencia:** semilla 42, 6 máquinas, 24 h (2026-01-12T00:00Z – 2026-01-13T00:00Z), esquema 1.0.
 
 > Planta, máquinas y datos son **ficticios y sintéticos**. Los umbrales son parámetros didácticos del simulador, no límites de seguridad de equipos reales. Una alerta por umbral no es un fallo mecánico confirmado.
@@ -323,7 +323,7 @@ Es solo el tamaño de los datos: aparte quedan las imágenes Docker y el volumen
 
 **Fuentes:** enunciado, guía (`docs/GUIA.md`), evidencias (`docs/EVIDENCIAS.md`) y plantilla del profesor (IES Ataulfo Argenta); documentación de pandas, PySpark, PostgreSQL y Docker Compose.
 
-**Ayudas de IA.** He utilizado Claude (Anthropic) para: ayuda en que este bien redactado. **Comprobación propia:** ejecuté todas las pruebas en mi equipo (32 de funciones, 16 de integración y 4 de infraestructura), ejecuté el pipeline con los datos reales, contrasté la reconciliación y los 6 episodios con los ficheros originales y `escenarios_esperados.json`, y revisé en el panel la evidencia de cada episodio hasta su línea de origen.
+**Ayudas de IA.** He utilizado Claude (Anthropic) para que me ayude con los errores encontrados. **Comprobación propia:** ejecuté todas las pruebas en mi equipo (32 de funciones, 16 de integración y 4 de infraestructura), ejecuté el pipeline con los datos reales, contrasté la reconciliación y los 6 episodios con los ficheros originales y `escenarios_esperados.json`, y revisé en el panel la evidencia de cada episodio hasta su línea de origen.
 
 **Aportaciones y seguimiento** (tablero GitHub Projects *IndustrialData*):
 
@@ -359,4 +359,4 @@ docker compose run --rm pipeline python -m pytest -q -m "alumno or integracion"
 
 **C. Evidencias:** `reports/evidencias/` (P02, P06, P09 antes/después, E1 lista/conjunto, E2 CSV/Parquet, E3 Avro, E4 100k, E5 1M, E6 Spark).
 
-**D. Vídeo (3–5 min):** ⏳ *[enlace]*
+**D. Vídeo (≈ 4,5 min):** [ver en OneDrive (Educantabria)](https://educantabria-my.sharepoint.com/:v:/r/personal/gcruzg2601_educantabria_es/Documents/Grabaciones/Grabacio%CC%81n%20de%20pantalla%202026-11-30%20a%20las%2020.35.39.mov?d=w540cbfa7bc67435da5209d84a730b49e&csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=rgxNDX)
